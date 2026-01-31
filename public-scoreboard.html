@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Night - Live Scoreboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #202733;
+            --bg-card: #2e384a;
+            --primary-accent: #00ffcc;
+            --secondary-accent: #6c63ff;
+            --magenta-accent: #ff66b3;
+            --text-light: #f4faff;
+            --text-medium: #aeb9cc;
+            --border-color: #3e4a61;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #1b1f2b 0%, #242d3b 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 2rem;
+            font-size: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            background: linear-gradient(90deg, var(--primary-accent), var(--magenta-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(46, 56, 74, 0.9) 100%);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            color: var(--primary-accent);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .game-over-banner {
+            background: linear-gradient(135deg, var(--magenta-accent), var(--secondary-accent));
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(255, 102, 179, 0.5);
+        }
+
+        .game-over-banner h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .game-over-banner .winner-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .niche-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .niche-box {
+            background: var(--bg-dark);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-accent);
+        }
+
+        .niche-box.next-week {
+            border-left-color: var(--magenta-accent);
+        }
+
+        .niche-box h3 {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .niche-box p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .niche-box .winner-name {
+            color: var(--primary-accent);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1rem 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td:nth-child(2) {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        th:nth-child(2) {
+            text-align: left;
+        }
+
+        .leader-row {
+            background: linear-gradient(90deg, rgba(108, 99, 255, 0.15), rgba(0, 255, 204, 0.15));
+        }
+
+        .leader-row td {
+            color: var(--primary-accent);
+            font-weight: 700;
+            text-shadow: 0 0 8px var(--primary-accent);
+            font-size: 1.1rem;
+        }
+
+        .leader-row td:first-child::before {
+            content: '👑 ';
+        }
+
+        .round-winner {
+            background-color: rgba(0, 255, 204, 0.15);
+        }
+
+        .round-high-score {
+            font-weight: 700;
+            color: var(--primary-accent);
+        }
+
+        td:last-child {
+            background: rgba(0, 255, 204, 0.1);
+            border-left: 2px solid var(--primary-accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .wheel-indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            border: 2px solid transparent;
+            border-radius: 50%;
+            padding: 0.25rem;
+            background:
+                linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                linear-gradient(135deg, var(--magenta-accent), var(--secondary-accent)) border-box;
+            box-shadow: 0 0 8px rgba(255, 102, 179, 0.3);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-medium);
+        }
+
+        .last-updated {
+            text-align: center;
+            color: var(--text-medium);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        .social-share-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .social-share-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .social-share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .twitter-btn {
+            background: #1DA1F2;
+            color: white;
+        }
+
+        .facebook-btn {
+            background: #1877F2;
+            color: white;
+        }
+
+        .instagram-btn {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: white;
+        }
+
+        .screenshot-btn {
+            background: linear-gradient(135deg, #00ffcc, #6c63ff);
+            color: #202733;
+            font-weight: 700;
+        }
+        
+        .save-image-btn {
+            background: linear-gradient(135deg, #00ffcc, #6c63ff);
+            color: #202733;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .niche-info {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th,
+            td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Trivia Night Live</h1>
+            <div class="status">
+                <span class="status-dot"></span>
+                <span id="status-text">Loading...</span>
+            </div>
+            <div style="margin-top: 1rem; color: var(--text-medium); font-size: 0.9rem;">
+                <span id="game-date-display"></span>
+            </div>
+        </header>
+
+        <div id="game-over-banner"></div>
+
+        <div class="niche-info">
+            <div class="niche-box">
+                <h3>🎬 This Week's Niche Round</h3>
+                <p id="current-niche">—</p>
+            </div>
+            <div class="niche-box next-week">
+                <h3>✨ Next Week's Niche Round</h3>
+                <p id="next-niche">—</p>
+                <div class="winner-name" id="niche-winner"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-trophy"></i> Current Standings</h2>
+            <div id="leaderboard-container">
+                <table id="leaderboard">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Team</th>
+                            <th>R1</th>
+                            <th>R2</th>
+                            <th>R3</th>
+                            <th>R4</th>
+                            <th>R5</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="8" class="no-data">Waiting for scores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="last-updated" id="last-updated"></div>
+            </div>
+        </div>
+
+        <div class="social-share-container">
+            <button class="social-share-btn save-image-btn" id="download-leaderboard-btn">
+                <i class="fas fa-image"></i> Download Leaderboard Image
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const SHARE_CODE = new URLSearchParams(window.location.search).get('code') || 'demo';
+        const POLL_INTERVAL = 5000;
+
+        async function loadScoreboard() {
+            try {
+                const key = `trivia_public_${SHARE_CODE}`;
+                const data = await serverStorage.getItem(key);
+                
+                if (!data) {
+                    updateStatus('Waiting for host to share scores...');
+                    return;
+                }
+
+                const publicData = JSON.parse(data);
+                
+                // Update status and game over banner
+                if (publicData.currentRound > 5) {
+                    updateStatus('🎉 Game Complete!');
+                    showGameOverBanner(publicData);
+                } else {
+                    updateStatus(`Round ${publicData.currentRound} of 5`);
+                    document.getElementById('game-over-banner').innerHTML = '';
+                }
+                
+                // Update niche rounds
+                document.getElementById('current-niche').textContent = publicData.currentNiche || '—';
+                document.getElementById('next-niche').textContent = publicData.nextNiche || 'TBD';
+                document.getElementById('niche-winner').textContent = publicData.nicheWinner ? 
+                    `Chosen by: ${publicData.nicheWinner}` : '';
+                
+                // Update leaderboard
+                renderLeaderboard(publicData);
+                
+                // Update game date
+                if (publicData.gameDate) {
+                    const gameDate = new Date(publicData.gameDate);
+                    document.getElementById('game-date-display').textContent = 
+                        `Game Date: ${gameDate.toLocaleDateString()}`;
+                }
+                
+                // Update timestamp
+                const lastUpdate = new Date(publicData.timestamp);
+                document.getElementById('last-updated').textContent = 
+                    `Last updated: ${lastUpdate.toLocaleTimeString()}`;
+                    
+            } catch (e) {
+                console.error('Error loading scoreboard:', e);
+                updateStatus('Error loading data');
+            }
+        }
+
+        function showGameOverBanner(data) {
+            const banner = document.getElementById('game-over-banner');
+            if (data.teams && data.teams.length > 0) {
+                const winner = data.teams[0];
+                const isTie = data.teams.length > 1 && data.teams[1].total === winner.total;
+                
+                if (isTie) {
+                    const tiedTeams = data.teams.filter(t => t.total === winner.total);
+                    const names = tiedTeams.map(t => t.name).join(' & ');
+                    banner.innerHTML = `
+                        <div class="game-over-banner">
+                            <h2>🎉 Game Over! 🎉</h2>
+                            <div style="margin: 1rem 0;">It's a tie!</div>
+                            <div class="winner-name">${names}</div>
+                            <div style="margin-top: 1rem; font-size: 1.2rem;">Score: ${winner.total}</div>
+                        </div>
+                    `;
+                } else {
+                    banner.innerHTML = `
+                        <div class="game-over-banner">
+                            <h2>🎉 Game Over! 🎉</h2>
+                            <div style="margin: 1rem 0;">Winner:</div>
+                            <div class="winner-name">${winner.name}</div>
+                            <div style="margin-top: 1rem; font-size: 1.2rem;">Score: ${winner.total}</div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function updateStatus(text) {
+            document.getElementById('status-text').textContent = text;
+        }
+
+        function renderLeaderboard(data) {
+            const tbody = document.querySelector('#leaderboard tbody');
+            const thead = document.querySelector('#leaderboard thead tr');
+            
+            // Update headers with round names
+            thead.innerHTML = '<th>#</th><th>Team</th>';
+            for (let i = 0; i < 5; i++) {
+                const roundName = data.roundNames && data.roundNames[i] ? 
+                    data.roundNames[i] : `R${i + 1}`;
+                thead.innerHTML += `<th>${roundName}</th>`;
+            }
+            thead.innerHTML += '<th>Total</th>';
+            
+            if (!data.teams || data.teams.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="no-data">No teams yet...</td></tr>';
+                return;
+            }
+
+            // Find high scores for each round
+            const roundHighScores = [];
+            for (let i = 0; i < 5; i++) {
+                let maxScore = -1;
+                data.teams.forEach(team => {
+                    const score = team.scores[i]?.score;
+                    if (typeof score === 'number' && score > maxScore) {
+                        maxScore = score;
+                    }
+                });
+                roundHighScores[i] = maxScore;
+            }
+
+            tbody.innerHTML = '';
+            data.teams.forEach((team, index) => {
+                const tr = document.createElement('tr');
+                if (index === 0 && team.total > 0) {
+                    tr.classList.add('leader-row');
+                }
+
+                let scoreCells = '';
+                for (let i = 0; i < 5; i++) {
+                    const scoreObj = team.scores[i];
+                    const scoreValue = scoreObj?.score ?? '-';
+                    const displayScore = typeof scoreValue === 'number' ? scoreValue : '-';
+                    
+                    const isHighScore = typeof scoreValue === 'number' && 
+                        scoreValue === roundHighScores[i] && scoreValue > 0;
+                    const highScoreClass = isHighScore ? 'round-high-score' : '';
+                    
+                    const wheelSpun = team.wheelSpins && team.wheelSpins[i + 1];
+                    const scoreWithIndicator = wheelSpun ? 
+                        `<span class="wheel-indicator">${displayScore}</span>` : 
+                        displayScore;
+                    
+                    const isCurrentRound = (i + 1) === data.currentRound;
+                    scoreCells += `<td class="${isCurrentRound ? 'round-winner' : ''}"><span class="${highScoreClass}">${scoreWithIndicator}</span></td>`;
+                }
+
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${team.name}</td>
+                    ${scoreCells}
+                    <td><strong>${team.total}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Image download function
+        function downloadLeaderboardImage() {
+            const btn = document.getElementById('download-leaderboard-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            btn.disabled = true;
+
+            // Create a temporary container with winner, niche info, and leaderboard
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.padding = '2rem';
+            tempContainer.style.backgroundColor = '#202733';
+            tempContainer.style.borderRadius = '16px';
+            tempContainer.style.width = '1000px';
+
+            // Get current data from leaderboard
+            const leaderboardTable = document.getElementById('leaderboard');
+            const tbody = leaderboardTable.querySelector('tbody');
+            
+            // Extract winner info
+            let winnerHTML = '';
+            const firstRow = tbody.querySelector('tr');
+            if (firstRow && !firstRow.querySelector('.no-data')) {
+                const cells = firstRow.querySelectorAll('td');
+                if (cells.length > 1) {
+                    const winnerName = cells[1].textContent;
+                    const totalScore = cells[cells.length - 1].textContent;
+                    winnerHTML = `<div style="text-align: center; margin-bottom: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(255, 102, 179, 0.2)); border-radius: 12px; border: 2px solid #ff66b3;"><div style="color: #aeb9cc; font-size: 0.9rem; margin-bottom: 0.5rem;">🏆 WINNER 🏆</div><div style="color: #00ffcc; font-size: 1.8rem; font-weight: 700;">${winnerName}</div><div style="color: #f4faff; margin-top: 0.5rem; font-size: 1.2rem;">Score: ${totalScore}</div></div>`;
+                }
+            }
+
+            // Add game date info
+            let gameDateHTML = '';
+            const gameDateDisplay = document.getElementById('game-date-display').textContent;
+            if (gameDateDisplay) {
+                gameDateHTML = `<div style="text-align: center; margin-bottom: 1.5rem; color: #aeb9cc; font-size: 0.9rem;">${gameDateDisplay}</div>`;
+            }
+            
+            // Add niche info
+            let nicheHTML = '';
+            const currentNiche = document.getElementById('current-niche').textContent;
+            const nextNiche = document.getElementById('next-niche').textContent;
+            const nicheWinner = document.getElementById('niche-winner').textContent;
+            
+            const hasCurrentNiche = currentNiche && currentNiche !== '—';
+            const hasNextNiche = nextNiche && nextNiche !== '—' && nextNiche !== 'TBD';
+            const hasNicheWinner = nicheWinner && nicheWinner.trim();
+            
+            if (hasCurrentNiche || hasNextNiche) {
+                nicheHTML = '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">';
+                if (hasCurrentNiche) {
+                    nicheHTML += `<div style="padding: 1rem; background: #2e384a; border-radius: 8px; border-left: 4px solid #00ffcc;"><div style="color: #aeb9cc; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem;">This Week's Niche</div><div style="color: #f4faff; font-weight: 600;">${currentNiche}</div></div>`;
+                }
+                if (hasNextNiche) {
+                    nicheHTML += `<div style="padding: 1rem; background: #2e384a; border-radius: 8px; border-left: 4px solid #ff66b3;"><div style="color: #aeb9cc; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem;">Next Week's Niche</div><div style="color: #f4faff; font-weight: 600;">${nextNiche}</div>${hasNicheWinner ? `<div style="color: #00ffcc; font-size: 0.85rem; margin-top: 0.5rem;">${nicheWinner}</div>` : ''}</div>`;
+                } else if (hasNicheWinner && !hasNextNiche) {
+                    nicheHTML += `<div style="padding: 1rem; background: #2e384a; border-radius: 8px; border-left: 4px solid #ff66b3;"><div style="color: #aeb9cc; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem;">Next Week's Niche</div><div style="color: #f4faff; font-weight: 600;">—</div><div style="color: #00ffcc; font-size: 0.85rem; margin-top: 0.5rem;">${nicheWinner}</div></div>`;
+                }
+                nicheHTML += '</div>';
+            }
+
+            tempContainer.innerHTML = winnerHTML + gameDateHTML + nicheHTML + document.getElementById('leaderboard-container').outerHTML;
+            document.body.appendChild(tempContainer);
+
+            html2canvas(tempContainer, {
+                backgroundColor: '#202733',
+                scale: 2,
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                document.body.removeChild(tempContainer);
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `trivia-scoreboard-${new Date().toISOString().split('T')[0]}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error('Failed to generate image:', err);
+                alert('Failed to generate image');
+                document.body.removeChild(tempContainer);
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            });
+        }
+
+        // Add event listener
+        document.getElementById('download-leaderboard-btn').addEventListener('click', downloadLeaderboardImage);
+
+        // Load immediately and then poll for updates
+        loadScoreboard();
+        setInterval(loadScoreboard, POLL_INTERVAL);
+    </script>
+</body>
+
+</html>
